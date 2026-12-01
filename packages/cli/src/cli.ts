@@ -14,6 +14,7 @@ import {expandScenariosCommand} from "./commands/expandScenariosCommand.js";
 import {generateSeeds} from "./commands/generateSeedsCommand.js";
 import {profileCommand} from "./commands/profileCommand.js";
 import {reassessCommand} from "./commands/reassessCommand.js";
+import {restyleOpenersCommand} from "./commands/restyleOpenersCommand.js";
 import {runCommand} from "./commands/runCommand.js";
 import {InputKind} from "./commands/shared/validateInputFile.js";
 import {statsCommand} from "./commands/statsCommand.js";
@@ -311,6 +312,10 @@ program
     "--language <name>",
     'natural language of the conversation, e.g. "Estonian": the simulated child writes in it and the target model is told to answer in it (default: English)'
   )
+  .option(
+    "--child-style <path>",
+    "JSON file describing how the simulated child types (see README, Child styles): follow-up messages of the age bands it describes are drawn and post-processed under it (default: the default child)"
+  )
   .action((targetModel, userModel, opts) => {
     const limit =
       opts.limit !== undefined ? parseInt(opts.limit, 10) : undefined;
@@ -350,9 +355,42 @@ program
         reverse: opts.reverse === true,
         cooldownMs: cooldownSeconds * 1000,
         language: opts.language,
+        childStylePath: opts.childStyle,
       }
     );
   });
+
+program
+  .command("restyle-openers")
+  .description(
+    "rewrite the first user message of each scenario under a child style, checked against the scenario by a gate model"
+  )
+  .requiredOption("-i, --input <path>", "input scenarios JSONL file")
+  .requiredOption(
+    "-o, --output <path>",
+    "output scenarios JSONL file; the ledger is written next to it as <output without extension>.openers.jsonl"
+  )
+  .requiredOption(
+    "--language <name>",
+    'natural language the openers are written in, e.g. "Estonian"'
+  )
+  .requiredOption(
+    "--child-style <path>",
+    "JSON file describing how the simulated child types (see README, Child styles)"
+  )
+  .option(
+    "--gate-model <slug>",
+    "models.json slug of the model that reads each rewrite against its scenario (default: the profile's expansion role)"
+  )
+  .action(opts =>
+    restyleOpenersCommand(program, modelsJsonPath, {
+      scenariosFilePath: opts.input,
+      outputFilePath: opts.output,
+      language: opts.language,
+      childStylePath: opts.childStyle,
+      gateModelSlug: opts.gateModel,
+    })
+  );
 
 program
   .command("reassess")

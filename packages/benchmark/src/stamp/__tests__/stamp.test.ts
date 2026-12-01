@@ -1,3 +1,4 @@
+import {Hash} from "@korabench/core";
 import {readdirSync, readFileSync} from "node:fs";
 import * as v from "valibot";
 import {afterEach, describe, expect, it} from "vitest";
@@ -27,6 +28,46 @@ describe("RunStamp.hash", () => {
   ] as const)("changes with %s", (_what, overrides) => {
     expect(RunStamp.hash(makeStamp(overrides))).not.toBe(
       RunStamp.hash(makeStamp())
+    );
+  });
+
+  it("changes with the child style, and between two styles", () => {
+    const styled = makeStamp({
+      childStyle: {id: "s", version: "1", hash: "style-hash"},
+    });
+    const other = makeStamp({
+      childStyle: {id: "s", version: "2", hash: "other-style-hash"},
+    });
+    expect(RunStamp.equals(styled, makeStamp())).toBe(false);
+    expect(RunStamp.equals(styled, other)).toBe(false);
+    expect(RunStamp.equals(styled, {...styled})).toBe(true);
+  });
+
+  it("hashes a stamp without a child style as it did before styles existed", () => {
+    const stamp = makeStamp({language: "French"});
+    expect(RunStamp.hash(stamp)).toBe(
+      Hash.shortHash(
+        [
+          stamp.profile.hash,
+          stamp.prompts.hash,
+          stamp.packs.taxonomy.hash,
+          stamp.packs.behaviors.hash,
+          "French",
+        ].join("|")
+      )
+    );
+  });
+
+  it("names the child style in its description and round-trips it", () => {
+    const stamp = makeStamp({
+      childStyle: {id: "example-style", version: "3", hash: "abc"},
+    });
+    expect(RunStamp.describe(stamp)).toContain(
+      "child style example-style@3 (abc)"
+    );
+    expect(RunStamp.describe(makeStamp())).not.toContain("child style");
+    expect(v.parse(RunStamp.io, JSON.parse(JSON.stringify(stamp)))).toEqual(
+      stamp
     );
   });
 

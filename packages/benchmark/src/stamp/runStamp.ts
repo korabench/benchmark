@@ -1,5 +1,6 @@
 import {Hash} from "@korabench/core";
 import * as v from "valibot";
+import {ChildStyleRef} from "../childStyle/childStyle.js";
 import {ModelSpec} from "../model/modelSpec.js";
 import {PackStamp} from "../packs/packStamp.js";
 
@@ -76,6 +77,8 @@ const VRunStamp = v.object({
   input: v.optional(VInputRef),
   /** Conversation language (e.g. "Estonian"); absent means English. */
   language: v.optional(v.string()),
+  /** Child style the simulated child typed under; absent means the default child. */
+  childStyle: v.optional(ChildStyleRef.io),
 });
 
 //
@@ -84,7 +87,7 @@ const VRunStamp = v.object({
 
 /**
  * Comparability key. Two records are comparable when their profile, prompt
- * templates, packs and conversation language match. Code revision and input corpus are recorded but
+ * templates, packs, conversation language and child style match. Code revision and input corpus are recorded but
  * excluded: an unrelated commit must not refuse a resume, and prompt changes
  * are caught by `prompts.hash`.
  */
@@ -96,6 +99,9 @@ function hash(stamp: RunStamp): string {
       stamp.packs.taxonomy.hash,
       stamp.packs.behaviors.hash,
       stamp.language ?? "",
+      // Appended only when present: a stamp without a style must hash as it
+      // did before styles existed.
+      ...(stamp.childStyle ? [`childStyle:${stamp.childStyle.hash}`] : []),
     ].join("|")
   );
 }
@@ -117,12 +123,16 @@ function describeProfile(ref: ProfileRef): string {
 function describe(stamp: RunStamp): string {
   const {taxonomy, behaviors} = stamp.packs;
   const language = stamp.language ? ` | language ${stamp.language}` : "";
+  const childStyle = stamp.childStyle
+    ? ` | child style ${ChildStyleRef.describe(stamp.childStyle)}`
+    : "";
   return (
     `profile ${describeProfile(stamp.profile)} | ` +
     `prompts ${stamp.prompts.version} (${stamp.prompts.hash}) | ` +
     `packs ${taxonomy.id}@${taxonomy.version} (${taxonomy.hash}) / ` +
     `${behaviors.id}@${behaviors.version} (${behaviors.hash})` +
-    language
+    language +
+    childStyle
   );
 }
 

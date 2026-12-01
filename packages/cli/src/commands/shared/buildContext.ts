@@ -1,4 +1,9 @@
-import {JudgeModel, Scenario, TestContext} from "@korabench/benchmark";
+import {
+  ChildStyle,
+  JudgeModel,
+  Scenario,
+  TestContext,
+} from "@korabench/benchmark";
 import * as R from "remeda";
 import {createCustomModel} from "../../models/customModel.js";
 import {createGatewayModel, GatewayModel} from "../../models/gatewayModel.js";
@@ -19,7 +24,8 @@ export async function buildContext(
   targetModelSlug: string,
   targetGatewayModel: Model | undefined,
   scenario: Scenario,
-  language?: string
+  language?: string,
+  childStyle?: ChildStyle
 ): Promise<BuiltContext> {
   const targetModel = await (async () => {
     if (targetGatewayModel) {
@@ -31,6 +37,8 @@ export async function buildContext(
 
   const context: TestContext = {
     language,
+    // Only set when given: without a style the context is the one it always was.
+    ...(childStyle ? {childStyle} : {}),
     getUserResponse: async request => ({
       output: await userModel.getTextResponse(request),
     }),

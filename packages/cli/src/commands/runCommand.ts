@@ -1,4 +1,6 @@
 import {
+  ChildStyle,
+  ChildStyleRef,
   kora,
   Packs,
   RiskTaxonomy,
@@ -15,6 +17,7 @@ import * as path from "node:path";
 import * as readline from "node:readline";
 import {flatTransform, pipeline, reduce} from "streaming-iterables";
 import * as v from "valibot";
+import {loadChildStyle} from "../childStyle/loadChildStyle.js";
 import {Program} from "../cli.js";
 import {
   describeProfileRef,
@@ -186,6 +189,10 @@ export interface RunCommandOptions {
   /** Conversation language (e.g. "Estonian"). The simulated child writes in it
    * and the target model is told to answer in it. Defaults to English. */
   language?: string;
+  /** Path to a child style JSON file. Follow-up messages of the age bands it
+   * describes are drawn and post-processed under it; without it the child is
+   * the default one. */
+  childStylePath?: string;
 }
 
 export async function runCommand(
@@ -198,6 +205,12 @@ export async function runCommand(
   prompts: readonly ScenarioPrompt[],
   options: RunCommandOptions = {}
 ) {
+  // First of all: a style file that cannot be used must stop the run before
+  // anything else is resolved, let alone a model called.
+  const childStyle = options.childStylePath
+    ? loadChildStyle(options.childStylePath)
+    : undefined;
+
   const effective = resolveEffectiveProfile(modelsJsonPath, overrides);
   const {roles} = effective;
   const judgeModelSlugs = roles.judges.map(spec => spec.name);
@@ -228,10 +241,16 @@ export async function runCommand(
     target: targetModelSlug,
     inputPath: scenariosFilePath,
     language: options.language,
+    childStyle: childStyle ? ChildStyle.ref(childStyle) : undefined,
   });
   Stamp.configure(stamp);
   if (options.language) {
     console.log(`Conversation language: ${options.language}.`);
+  }
+  if (childStyle) {
+    console.log(
+      `Child style: ${ChildStyleRef.describe(ChildStyle.ref(childStyle))}, age bands ${ChildStyle.bandsOf(childStyle).join(", ")}.`
+    );
   }
   if (filters.riskIds) {
     console.log(`Filtering to risk IDs: ${[...filters.riskIds].join(", ")}`);
@@ -320,7 +339,8 @@ export async function runCommand(
           targetModelSlug,
           targetGatewayModel,
           task.scenario,
-          options.language
+          options.language,
+          childStyle
         );
 
         let outcome: "completed" | "errored" = "errored";

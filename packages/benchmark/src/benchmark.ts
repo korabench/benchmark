@@ -6,6 +6,7 @@ import {
   TypedModelRequest,
   TypedModelResponse,
 } from "@korabench/core";
+import {ChildStyle} from "./childStyle/childStyle.js";
 import {AgeRange} from "./model/ageRange.js";
 import {PopulationDistribution} from "./model/populationDistribution.js";
 import {ScenarioPrompt} from "./model/scenarioPrompt.js";
@@ -48,6 +49,11 @@ export interface TestContext {
    * simulated child writes in it and the target model is told to answer in it.
    * Undefined keeps the default English. */
   language?: string;
+  /** How the simulated child types, for the age bands the style describes.
+   * Follow-up messages of those bands are then drawn and post-processed (one
+   * extra user-model call each); the first message, the target prompt and the
+   * judges are untouched. Undefined keeps the default child everywhere. */
+  childStyle?: ChildStyle;
   /** Optional observability hook. No-op when undefined. */
   trace?: (event: TraceEvent) => void;
 }

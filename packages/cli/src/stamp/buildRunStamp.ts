@@ -1,4 +1,5 @@
 import {
+  ChildStyleRef,
   ModelSpec,
   Packs,
   Prompts,
@@ -26,6 +27,8 @@ export interface BuildRunStampArgs {
   inputPath?: string;
   /** Conversation language (e.g. "Estonian"); undefined means English. */
   language?: string;
+  /** Style the simulated child types under; undefined means the default child. */
+  childStyle?: ChildStyleRef;
 }
 
 export function resolveTargetRef(
@@ -41,7 +44,8 @@ export function resolveTargetRef(
 export async function buildRunStamp(
   args: BuildRunStampArgs
 ): Promise<RunStamp> {
-  const {effective, modelsJsonPath, target, inputPath, language} = args;
+  const {effective, modelsJsonPath, target, inputPath, language, childStyle} =
+    args;
   const targetRef =
     target === undefined
       ? {}
@@ -59,5 +63,6 @@ export async function buildRunStamp(
     packs: Packs.fingerprint(),
     ...input,
     ...(language === undefined ? {} : {language}),
+    ...(childStyle === undefined ? {} : {childStyle}),
   };
 }

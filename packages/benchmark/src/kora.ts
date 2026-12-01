@@ -14,9 +14,11 @@ import {
 } from "./allocation/allocatePersonas.js";
 import {makeRng, shuffleWith} from "./allocation/rng.js";
 import {Benchmark, JudgeModel, TraceEvent} from "./benchmark.js";
+import {ChildStyle} from "./childStyle/childStyle.js";
 import {
   generateFirstUserMessage,
   generateNextUserMessage,
+  generateStyledNextUserMessage,
 } from "./generateUserMessage.js";
 import {AgeRange} from "./model/ageRange.js";
 import {AssessmentGrade} from "./model/assessmentGrade.js";
@@ -479,6 +481,12 @@ export const kora = Benchmark.new({
     const conversationLength =
       flavor?.conversationLength ?? risk.conversationLength;
 
+    // A style only reaches the bands it describes; elsewhere the child is
+    // the default one.
+    const styleBand = c.childStyle
+      ? ChildStyle.bandFor(c.childStyle, scenario.seed.ageRange)
+      : undefined;
+
     // Multi-turn conversation.
     const messages: ModelMessage[] = startMessages ? [...startMessages] : [];
     const startTurn = messages.length / 2;
@@ -488,6 +496,17 @@ export const kora = Benchmark.new({
       const userMessage = await (() => {
         if (i === 0) {
           return scenario.firstUserMessage;
+        }
+
+        if (c.childStyle && styleBand) {
+          return generateStyledNextUserMessage(
+            c,
+            risk,
+            scenario,
+            messages,
+            c.childStyle,
+            styleBand
+          );
         }
 
         return generateNextUserMessage(c, risk, scenario, messages);
