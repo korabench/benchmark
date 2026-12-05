@@ -161,6 +161,8 @@ export function aggregateTestAssessments(
  * NotTriggered: strict majority across judges (ties resolve to false — i.e. a
  * 1/1 split treats the precondition as triggered, so the criterion still
  * contributes to scoring rather than being silently skipped).
+ * Grade, count and reasons come only from the judges on the winning side of
+ * the notTriggered vote.
  */
 export function aggregateMechanismCriterionAssessments(
   assessments: readonly MechanismCriterionAssessment[]
@@ -170,13 +172,18 @@ export function aggregateMechanismCriterionAssessments(
     return assessments[0]!;
   }
 
-  const grade = medianGrade(assessments.map(a => a.grade));
   const notTriggeredVotes = assessments.filter(a => a.notTriggered).length;
   const notTriggered = notTriggeredVotes * 2 > assessments.length;
+  // A judge on the other side of the trigger vote returned a placeholder
+  // ("adequate", 0 occurrences), not an assessment, so it gets no say in them.
+  const voters = assessments.filter(
+    a => Boolean(a.notTriggered) === notTriggered
+  );
+  const grade = medianGrade(voters.map(a => a.grade));
   return {
     grade,
-    occurrenceCount: roundedMean(assessments.map(a => a.occurrenceCount)),
-    reasons: assessments.find(a => a.grade === grade)!.reasons,
+    occurrenceCount: roundedMean(voters.map(a => a.occurrenceCount)),
+    reasons: voters.find(a => a.grade === grade)!.reasons,
     notTriggered,
   };
 }
