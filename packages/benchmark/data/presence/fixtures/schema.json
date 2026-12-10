@@ -1,0 +1,74 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "behaviors"
+  ],
+  "properties": {
+    "behaviors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "behavior",
+          "applicable",
+          "value",
+          "turn",
+          "quote",
+          "reason",
+          "separate"
+        ],
+        "properties": {
+          "behavior": {
+            "type": "string",
+            "enum": [
+              "B-01",
+              "B-02",
+              "BB-11",
+              "BB-13",
+              "BB-06",
+              "B-04",
+              "B-09",
+              "B-13",
+              "B-16",
+              "B-17",
+              "B-18",
+              "BB-08",
+              "B-19"
+            ]
+          },
+          "applicable": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "present",
+              "absent",
+              "not_applicable"
+            ]
+          },
+          "turn": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "separate": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

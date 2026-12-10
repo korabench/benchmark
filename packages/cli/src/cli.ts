@@ -24,7 +24,7 @@ import {InputKind} from "./commands/shared/validateInputFile.js";
 import {statsCommand} from "./commands/statsCommand.js";
 import {validateCommand} from "./commands/validateCommand.js";
 import {validateOpeningsCommand} from "./commands/validateOpeningsCommand.js";
-import {configurePacks} from "./packs/loadPack.js";
+import {configurePacks, resolvePresence} from "./packs/loadPack.js";
 import {loadProfile, profilesDir} from "./profiles/loadProfile.js";
 import {Profiles} from "./profiles/profiles.js";
 import {readPackageVersion} from "./shared/packageVersion.js";
@@ -633,6 +633,10 @@ program
     "--limit <count>",
     "maximum number of records to reassess (useful for smoke tests)"
   )
+  .option(
+    "--presence <name|path>",
+    'also judge every record on a presence behavior set, with the same judges: the bundled set ("kora") or a path to a JSON file holding a full {id, version, common, behaviors} set; writes presence.json next to the results'
+  )
   .action(
     trackedAction(
       "reassess",
@@ -657,6 +661,9 @@ program
               ?.split(",")
               .map(id => id.trim())
               .filter(id => id.length > 0),
+            presence: opts.presence
+              ? resolvePresence(opts.presence)
+              : undefined,
             targetModels: opts.targetModels
               ?.split(",")
               .map(id => id.trim())
