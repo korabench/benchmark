@@ -34,7 +34,7 @@ function fileExists(filePath: string): boolean {
   }
 }
 
-// No corpus is shipped yet; these run against one placed under data/.
+// These run against the corpus under data/: the public V3 seeds and scenarios.
 function checkAgainstBundledTaxonomy(seed: ScenarioSeed) {
   return Packs.run({taxonomy: Packs.bundled().taxonomy}, () =>
     Conformance.checkRiskRef(seed)

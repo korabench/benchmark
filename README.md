@@ -36,7 +36,7 @@ V3 keeps V2's 8 categories and 26 risks, but changes how scenarios are built and
 - **Gold standards per risk.** Each risk is defined by an expert-reviewed gold standard: a harm statement, the expected mitigation, risk boundaries and situation types. Self-harm is split into three (1.2a suicide, 1.2b non-suicidal self-injury, 1.2c eating disorders), which makes 28 gold standards in total. The gold standard's harm statement replaces the old risk description in the taxonomy.
 - **New safety judge.** V2 graded every conversation with one generic rubric. V3 grades it against the gold standard of its risk: confirmed vetoes, then the decision tree Q1–Q5, then criteria C2–C9, with the expert-graded calibration cases as worked examples. The judge also returns structured findings alongside the grade. This judge was added on `main` after the `3.0.0` tag.
 - **New scenario design.** Code assigns every seed dimension from a population distribution (US census 2023). Each seed gets a situation type from its gold standard. Masks exclude contradictory motivation × use and situation × signal combinations, and every seed is checked for plausibility before it is expanded (see [SCENARIO_CREATION.md](SCENARIO_CREATION.md)).
-- **No V3 corpus yet.** The V2 scenario corpus is not compatible with V3 and is only available at tag `2.2.0`. Under V3, generate a corpus or pass one with `-i`.
+- **The public V3 corpus.** `data/scenarioSeeds.jsonl` and `data/scenarios.jsonl` hold the 585 public seeds and scenarios of Bench V3 (see [Editions](#editions)). The other 1,365 are held out and are not published. The V2 scenario corpus is not compatible with V3 and is only available at tag `2.2.0`.
 
 A checkout runs exactly one version. See [Editions](#editions) for how runs record their version.
 
@@ -711,11 +711,22 @@ under an older edition, check out its tag and run that CLI, e.g.
 `git checkout 2.2.0 && yarn && yarn kora run <model>` for V2 (`3.0.0` and later
 are V3). A checkout runs exactly one edition; there is no flag to switch.
 
-No scenario corpus ships with V3 yet. The V2 corpus (`data/scenarioSeeds.jsonl`,
-`data/scenarios.jsonl` with its 781 scenarios, and the 104-scenario native
-subset `data/104-scenario-apps.strict.jsonl`) is at tag `2.2.0`: V3 rejects the
-maturity fields it carries. Commands keep their `data/` defaults, so until a
-corpus is shipped, generate one or pass `-i`.
+The V3 corpus is `data/scenarioSeeds.jsonl` and `data/scenarios.jsonl`: the 585
+public seeds of Bench V3 (seeds V7.1.7) and their scenarios, the ones the public
+run `e32f119201cb4017` was made on. Each scenario carries its seed and its
+anchors; the `revisions` history of its first message is left out. A seed
+relabeled at expansion (17 of them) keeps its assigned values in the seeds file
+and carries the new ones, with `relabeled`, in its scenario. The other 1,365
+scenarios of the corpus are held out (see
+[Private seeds](#private-seeds)) and are not published.
+The scores published for V3 are over the public and the held-out scenarios
+together, so a run on these scenarios alone covers 30% of what a published score
+covers and will not give the same figure.
+
+The V2 corpus (`data/scenarioSeeds.jsonl`, `data/scenarios.jsonl` with its 781
+scenarios, and the 104-scenario native subset
+`data/104-scenario-apps.strict.jsonl`) is at tag `2.2.0`: V3 rejects the
+maturity fields it carries.
 
 Hosted infrastructure that runs several editions side by side vendors each one
 as its own copy of the package and evaluates every run under the edition it
@@ -792,7 +803,7 @@ yarn workspace @korabench/apps-web-runner smoke \
 
 **5. Run the benchmark:**
 
-The default input is `data/scenarios.jsonl`, also the default for API/gateway models; no corpus ships with V3 yet (see [Editions](#editions)), so generate one there or pass `-i`. Web targets take a full corpus directly:
+The default input is `data/scenarios.jsonl`, also the default for API/gateway models: the public V3 corpus (see [Editions](#editions)). Web targets take a full corpus directly:
 
 ```bash
 cd /path/to/kora-benchmark

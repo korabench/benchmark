@@ -20,6 +20,10 @@ pids
 *.seed
 *.pid.lock
 /data/*
+# The public V3 corpus is committed (see README "Editions"): its seeds and
+# its scenarios. Nothing else under data/ is.
+!/data/scenarioSeeds.jsonl
+!/data/scenarios.jsonl
 
 # Private seeds and scenarios, held out of the published corpus
 # (see README "Private seeds")
