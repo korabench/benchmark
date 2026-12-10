@@ -1,4 +1,10 @@
-import {BehaviorSet, Packs, RiskTaxonomy} from "@korabench/benchmark";
+import {
+  BehaviorSet,
+  bundledPresenceSet,
+  Packs,
+  PresenceSet,
+  RiskTaxonomy,
+} from "@korabench/benchmark";
 import {readFileSync} from "node:fs";
 import * as path from "node:path";
 
@@ -61,6 +67,18 @@ export function resolveBehaviors(spec: string): BehaviorSet {
     throw unknownPack(spec, "behavior", [BUNDLED_NAME]);
   }
   return BehaviorSet.parse(readJson(spec, "behavior"));
+}
+
+/**
+ * `--presence <name|path>`: the bundled set ("kora") or a JSON file holding a
+ * full presence set. Not a `Packs` half: the caller passes it on explicitly.
+ */
+export function resolvePresence(spec: string): PresenceSet {
+  if (!isPath(spec)) {
+    if (spec === BUNDLED_NAME) return bundledPresenceSet();
+    throw unknownPack(spec, "presence", [BUNDLED_NAME]);
+  }
+  return PresenceSet.parse(readJson(spec, "presence"));
 }
 
 export interface PackOptions {

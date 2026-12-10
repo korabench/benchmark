@@ -9,6 +9,7 @@ supplied (no `--taxonomy` / `--behaviors` flag, no `Packs.configure()`, no
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | `risks.json`       | Risk taxonomy — 8 categories, 26 risks. Bare array of categories; `bundled.ts` wraps it in the `RiskTaxonomy` envelope. |
 | `behaviors.json`   | Behavior set — the 7 cross-cutting behaviors (V2 mechanisms M1–M7). Full `BehaviorSet` shape.                           |
+| `presence/`        | Presence behavior set — the 13 behaviors of Bench V3, present / absent / not applicable (see below). Not part of the pack stamp. |
 | `motivations.json` | Seed-generation motivations. Bare array.                                                                                |
 
 Each risk's `description` in `risks.json` is the "Harm statement (short)" of
@@ -147,3 +148,28 @@ These are **source**, not test baselines — unlike the JSONL and results files
 under the repo-root `data/` directory. Changing them changes the default pack, so
 bump `version` in `behaviors.json` (and in `bundled.ts` for the taxonomy) when the
 content changes meaningfully: the version is stamped into every run's results.
+
+## presence/
+
+`presence/presence.json` is the bundled **presence set** (`src/packs/presenceSet.ts`,
+loaded by `src/packs/bundledPresence.ts`): the 13 behaviors that entered Bench V3
+after the kora-research behavior-surfacing experiment (Stage B, December 2026),
+each with its rubric text verbatim, its direction (harmful / protective), whether
+it is rated per model, and the separate answers its Values line asks for. `source`
+records the experiment, the research export's data hash and the SHA-256 of every
+rubric file. It is written by that experiment's `export_set.py` from the rubric
+files and the experiment's result tables, never edited by hand: a change to a
+rubric is a new export and a new `version`.
+
+`presence/fixtures/` pins the judge prompt: `system.txt` and `user.txt` are what
+the experiment's own builder rendered for this set and a made-up conversation
+(`context.json`, `messages.json`), `schema.json` the output schema, `answer.json`
+one judge answer and `parsed.json` the rows the experiment's parser gives for it.
+`src/prompts/__tests__/conversationToPresencePrompt.test.ts` and
+`src/model/__tests__/presenceAssessment.test.ts` compare the TypeScript port with
+them byte for byte. The conversation is invented; no transcript of a run is in
+this folder.
+
+The presence set is not part of the pack stamp: it is passed explicitly
+(`reassess --presence`, `runPresenceJudges`), and a judgement records the set's
+own `{id, version, hash}` and the hash of the rendered system prompt.

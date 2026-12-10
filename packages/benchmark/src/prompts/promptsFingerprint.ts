@@ -64,6 +64,18 @@ export const PROMPT_DATA_FILES = [
   "../../data/situationTypes.json",
 ] as const;
 
+/**
+ * Prompts fingerprinted on their own, not here: the presence judge's prompt is
+ * only sent when a presence set is passed, and what it sent is recorded as the
+ * hash of the rendered system prompt (set and template together,
+ * `PresenceJudgement.promptHash`). Listing it here would make every run after
+ * this file was added look incomparable to the runs before, for a template
+ * those runs never used.
+ */
+export const SEPARATE_PROMPT_FILES = [
+  "conversationToPresencePrompt.ts",
+] as const;
+
 /** Prompt files kept for reference only; not part of the fingerprint. */
 export const DEAD_PROMPT_FILES = [
   "conversationToMatchPrompt.ts",

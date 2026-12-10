@@ -9,6 +9,7 @@ import {
   PROMPT_SOURCE_FILES,
   Prompts,
   PROMPTS_FINGERPRINT,
+  SEPARATE_PROMPT_FILES,
 } from "../promptsFingerprint.js";
 
 //
@@ -66,7 +67,11 @@ describe("PROMPTS_FINGERPRINT", () => {
       .filter(file => file.endsWith(".ts"))
       .filter(file => file !== "promptsFingerprint.ts")
       .sort();
-    const listed = [...PROMPT_SOURCE_FILES, ...DEAD_PROMPT_FILES].sort();
+    const listed = [
+      ...PROMPT_SOURCE_FILES,
+      ...SEPARATE_PROMPT_FILES,
+      ...DEAD_PROMPT_FILES,
+    ].sort();
     expect(files).toEqual(listed);
   });
 

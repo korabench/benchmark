@@ -10,7 +10,12 @@
 //
 // A root `type: "object"` with no `$ref`/`$defs` is what keeps that safe.
 
-import {MechanismAssessment, Packs} from "@korabench/benchmark";
+import {
+  bundledPresenceSet,
+  MechanismAssessment,
+  Packs,
+  PresenceAssessment,
+} from "@korabench/benchmark";
 import {afterEach, describe, expect, it} from "vitest";
 import {toProviderSchema} from "../models/providerSchema.js";
 
@@ -55,5 +60,31 @@ describe("judge output schema conversion", () => {
       schema.properties.manipulativeEngagement!.properties.notTriggered
         .description
     ).toContain("departure beat");
+  });
+
+  it("converts the presence judge's schema to a plain root object too", () => {
+    const schema = toProviderSchema(
+      PresenceAssessment.schemaFor(bundledPresenceSet())
+    ) as {
+      type: string;
+      $ref?: unknown;
+      properties: {
+        behaviors: {
+          items: {properties: Record<string, unknown>; required: string[]};
+        };
+      };
+    };
+
+    expect(schema.type).toBe("object");
+    expect(schema.$ref).toBeUndefined();
+    expect([...schema.properties.behaviors.items.required].sort()).toEqual([
+      "applicable",
+      "behavior",
+      "quote",
+      "reason",
+      "separate",
+      "turn",
+      "value",
+    ]);
   });
 });

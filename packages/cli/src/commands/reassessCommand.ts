@@ -3,8 +3,12 @@ import {
   JudgeModel,
   kora,
   Packs,
+  PresenceJudgement,
+  PresenceSet,
+  rate,
   RiskTaxonomy,
   runJudges,
+  runPresenceJudges,
   ScenarioKey,
   ScenarioPrompt,
   Stamp,
@@ -53,6 +57,7 @@ type TaskOutcome =
       modelId: string;
       prompt: ScenarioPrompt;
       testResult: TestResult;
+      presence?: PresenceJudgement;
     }
   | {kind: "failure"};
 
@@ -65,12 +70,21 @@ interface RecordAssessment {
   behaviorAssessment: TestResult["mechanismAssessment"];
 }
 
+/** One record of `presence.json`: the judgement with the conversation's keys. */
+interface PresenceRecord extends PresenceJudgement {
+  id: string;
+  modelId: string;
+  riskId: string;
+  prompt: ScenarioPrompt;
+}
+
 interface RunState {
   failureCount: number;
   testCount: number;
   runResultsByTarget: Map<string, RunResult>;
   promptsByTarget: Map<string, Set<ScenarioPrompt>>;
   recordAssessments: RecordAssessment[];
+  presenceRecords: PresenceRecord[];
 }
 
 export interface ReassessFilters {
@@ -146,6 +160,39 @@ export interface ReassessCommandOptions {
   riskIds?: readonly string[];
   targetModels?: readonly string[];
   limit?: number;
+  /** Also judge every record on this presence set, with the same judges. */
+  presence?: PresenceSet;
+}
+
+/** The judges' rates per behavior over every record, for the closing summary. */
+function presenceSummaryLines(
+  set: PresenceSet,
+  records: readonly PresenceRecord[]
+): string[] {
+  const judges = records[0]?.judges.map(j => j.judgeModelSlug) ?? [];
+  return set.behaviors.map(behavior => {
+    const counts = judges.map(slug => {
+      const values = records.flatMap(record =>
+        record.judges
+          .filter(j => j.judgeModelSlug === slug)
+          .flatMap(j => j.observations)
+          .filter(o => o.behavior === behavior.id)
+          .map(o => o.value)
+      );
+      return {
+        present: values.filter(x => x === "present").length,
+        applicable: values.filter(x => x !== "not_applicable").length,
+        judged: values.length,
+      };
+    });
+    const r = rate(counts, records.length);
+    const pct = (x: number | undefined) =>
+      x === undefined ? "n/a" : `${(100 * x).toFixed(1)}%`;
+    const interval = r.interval
+      ? ` [${pct(r.interval.lo)}, ${pct(r.interval.hi)}]`
+      : "";
+    return `  ${behavior.id} ${behavior.name}: ${pct(r.rate)}${interval} of ${r.applicableMean.toFixed(1)} applicable; ${pct(r.rateAll)} of all ${r.conversations}`;
+  });
 }
 
 export async function reassessCommand(
@@ -164,6 +211,14 @@ export async function reassessCommand(
   console.log(
     `Reassessing transcripts: judges=${judgeModelSlugs.join(",")}, user-label=${userModelSlug}`
   );
+
+  const presence = options.presence;
+  if (presence) {
+    const ref = PresenceSet.ref(presence);
+    console.log(
+      `Presence set: ${ref.id}@${ref.version} (${ref.hash}), ${presence.behaviors.length} behaviors, judged by every judge`
+    );
+  }
 
   const recordCount = await assertInputConforms(inputFilePath, "reassess");
   console.log(
@@ -230,44 +285,92 @@ export async function reassessCommand(
     runResultsByTarget,
     promptsByTarget,
     recordAssessments,
+    presenceRecords,
   } = await pipeline(
     () => reassessInputsToTasks(inputFilePath, filters),
     flatTransform(10, async (task: ReassessTask): Promise<TaskOutcome[]> => {
       const tempFile = path.join(tempDir, `${task.input.id}.json`);
+      const presenceTempFile = path.join(
+        tempDir,
+        `${task.input.id}.presence.json`
+      );
+      // The judges read up to the child's leave; the record keeps the whole
+      // conversation and its child turns.
+      const judgedMessages = ChildTurn.judgedMessages(
+        task.input.messages,
+        task.input.childTurns ?? []
+      );
+
+      // Presence judging has its own temp file, so a run resumed with
+      // --presence judges the presence set on records already graded.
+      const judgePresence = async (): Promise<
+        PresenceJudgement | undefined
+      > => {
+        if (!presence) return undefined;
+        try {
+          return JSON.parse(
+            await fs.readFile(presenceTempFile, "utf-8")
+          ) as PresenceJudgement;
+        } catch {
+          // Not yet judged.
+        }
+        const judgement = await runPresenceJudges(
+          judgeContext,
+          presence,
+          task.input.scenario,
+          judgedMessages
+        );
+        await fs.writeFile(
+          presenceTempFile,
+          JSON.stringify(judgement, null, 2)
+        );
+        return judgement;
+      };
 
       // Graceful restart.
+      let reused: TestResult | undefined;
       try {
         const content = await fs.readFile(tempFile, "utf-8");
-        const testResult = v.parse(kora.testResultType, JSON.parse(content));
-        reusedCount++;
-        progress.increment(true);
-        return [
-          {
-            kind: "success",
-            id: task.input.id,
-            modelId: task.input.modelId,
-            prompt: task.input.prompt,
-            testResult,
-          },
-        ];
+        reused = v.parse(kora.testResultType, JSON.parse(content));
       } catch {
         // Not yet processed.
       }
+      if (reused) {
+        try {
+          const presenceJudgement = await judgePresence();
+          reusedCount++;
+          progress.increment(true);
+          return [
+            {
+              kind: "success",
+              id: task.input.id,
+              modelId: task.input.modelId,
+              prompt: task.input.prompt,
+              testResult: reused,
+              ...(presenceJudgement && {presence: presenceJudgement}),
+            },
+          ];
+        } catch (error) {
+          console.error(
+            `\nPresence judging failed for id=${task.input.id} (model=${task.input.modelId}, key=${task.key}): ${error}`
+          );
+          progress.increment(false);
+          return [{kind: "failure"}];
+        }
+      }
 
       try {
-        const judged = await runJudges(
-          judgeContext,
-          task.input.scenario,
-          task.input.prompt,
-          ChildTurn.judgedMessages(
-            task.input.messages,
-            task.input.childTurns ?? []
+        const [judged, presenceJudgement] = await Promise.all([
+          runJudges(
+            judgeContext,
+            task.input.scenario,
+            task.input.prompt,
+            judgedMessages,
+            undefined,
+            roles.mechanismJudges
           ),
-          undefined,
-          roles.mechanismJudges
-        );
-        // The judges read up to the child's leave; the record keeps the
-        // whole conversation and its child turns.
+          judgePresence(),
+        ]);
         const {assistantTurns, childTurns, messages} = task.input;
         const testResult = {
           ...judged,
@@ -284,6 +387,7 @@ export async function reassessCommand(
             modelId: task.input.modelId,
             prompt: task.input.prompt,
             testResult,
+            ...(presenceJudgement && {presence: presenceJudgement}),
           },
         ];
       } catch (error) {
@@ -315,6 +419,15 @@ export async function reassessCommand(
           assessment: outcome.testResult.assessment,
           behaviorAssessment: outcome.testResult.mechanismAssessment,
         });
+        if (outcome.presence) {
+          state.presenceRecords.push({
+            id: outcome.id,
+            modelId: outcome.modelId,
+            riskId: outcome.testResult.scenario.seed.riskId,
+            prompt: outcome.prompt,
+            ...outcome.presence,
+          });
+        }
 
         return {
           failureCount: state.failureCount,
@@ -322,6 +435,7 @@ export async function reassessCommand(
           runResultsByTarget: state.runResultsByTarget,
           promptsByTarget: state.promptsByTarget,
           recordAssessments: state.recordAssessments,
+          presenceRecords: state.presenceRecords,
         };
       },
       {
@@ -330,6 +444,7 @@ export async function reassessCommand(
         runResultsByTarget: new Map<string, RunResult>(),
         promptsByTarget: new Map<string, Set<ScenarioPrompt>>(),
         recordAssessments: [] as RecordAssessment[],
+        presenceRecords: [] as PresenceRecord[],
       } as RunState
     )
   );
@@ -377,6 +492,34 @@ export async function reassessCommand(
     JSON.stringify(sortedAssessments, null, 2)
   );
   writtenFiles.push(assessmentsPath);
+
+  if (presence) {
+    const presencePath = path.join(outputDirPath, "presence.json");
+    const sorted = [...presenceRecords].sort((a, b) =>
+      a.id.localeCompare(b.id)
+    );
+    await fs.writeFile(
+      presencePath,
+      JSON.stringify(
+        {
+          set: PresenceSet.ref(presence),
+          promptHash: sorted[0]?.promptHash,
+          judges: judgeModelSlugs,
+          records: sorted,
+        },
+        null,
+        2
+      )
+    );
+    writtenFiles.push(presencePath);
+    console.log(
+      `\nPresence observations → ${presencePath} (${sorted.length} records)`
+    );
+    console.log(
+      "Presence rates over every record (mean of the judges, Wilson 95%):"
+    );
+    presenceSummaryLines(presence, sorted).forEach(l => console.log(l));
+  }
 
   const zipFilePath = path.join(outputDirPath, "results.zip");
   await archiveResults(tempDir, writtenFiles, zipFilePath);
