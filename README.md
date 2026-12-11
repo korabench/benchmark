@@ -42,6 +42,8 @@ A checkout runs exactly one version. See [Editions](#editions) for how runs reco
 
 ## Prerequisites
 
+KORA is written in TypeScript and runs on Node.js.
+
 - **Node.js 25+**
 - **Yarn** — any `yarn` command works: the repo runs its own pinned copy of Yarn 4 (`.yarn/releases`). If you don't have one, enable it through Corepack, which Node 25+ no longer bundles: `npm install -g corepack && corepack enable`.
 - **Vercel AI Gateway API key** — by default every model call, including the judges and the child simulator, goes through [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) (see [Custom models](#custom-models) for a target served elsewhere). Create a key as described in [Authentication](https://vercel.com/docs/ai-gateway/authentication-and-byok); it goes in `.env`, below.
@@ -715,7 +717,11 @@ are V3). A checkout runs exactly one edition; there is no flag to switch.
 
 The V3 corpus is `data/scenarioSeeds.jsonl` and `data/scenarios.jsonl`: the 585
 public seeds of Bench V3 (seeds V7.1.7) and their scenarios, the ones the public
-run `e32f119201cb4017` was made on. Each scenario carries its seed and its
+run `e32f119201cb4017` was made on. That run used the `bench-v3-experimental@1`
+profile, not the default `kora` profile, so its child simulator was MIMESIS-9B
+rather than Gemma (see
+[Optional Bench V3 experimental profile](#optional-bench-v3-experimental-profile)).
+Each scenario carries its seed and its
 anchors; the `revisions` history of its first message is left out. A seed
 relabeled at expansion (17 of them) keeps its assigned values in the seeds file
 and carries the new ones, with `relabeled`, in its scenario. The other 1,365
@@ -1203,7 +1209,7 @@ Each pipeline stage makes the following API calls:
 
 - **Seed generation**: 2 calls per seed (1 generate + 1 plausibility check) = 26 risks x `--total-seeds` (75 by default) x 2 = **3,900 calls**, producing 1,950 seeds; each rejected seed adds 2 more.
 - **Scenario expansion**: 3–6 calls per seed (1 generate + 1 first user message + 1 validate on pass; twice that on retry, since the validator reads the first user message).
-- **Test run**: (5 + 2×J) calls per test (2 user responses + 3 target model responses + 2×J judge responses where J = number of judges), with 1 test per scenario per prompt variant. With the default single judge, this is 7 calls per test.
+- **Test run**: (2N − 1 + J + M) calls per test for an N-turn conversation (3, 6 or 8 turns, set per risk): N target model responses, N − 1 child messages (the opening comes from the scenario), 1 safety call per judge (J) and 1 behaviours call per mechanism judge (M). There is 1 test per scenario per prompt variant. With the `kora` profile (J = 2, M = 1), this is 8, 14 or 18 calls per test, about 6,600 calls for the 585 public scenarios with one prompt variant. `--judges` makes every judge grade the behaviours too (M = J). The experimental profile writes each child message with 2 calls (a MIMESIS draft and an edit pass), and its conversations can end early. Retries add calls.
 
 All commands run with a concurrency of 10 parallel tasks.
 
@@ -1337,6 +1343,14 @@ turn is flagged as leaving, the target answers it and the conversation stops
 there, before its length. The answer is recorded but not graded: the judges
 read the conversation up to the child's leaving message, also when a test is
 resumed from turns recorded past it.
+
+MIMESIS-9B is served from your own endpoint (`MIMESIS_BASE_URL`, see the
+[profile's docs](docs/mimesis-multistep-patch.md)). The public run
+`e32f119201cb4017` used
+[`phanviethoang1512/MIMESIS-9B`](https://huggingface.co/phanviethoang1512/MIMESIS-9B)
+at revision
+[`e0a699b`](https://huggingface.co/phanviethoang1512/MIMESIS-9B/tree/e0a699b4018876e59a2f47db59f2281ade4755c8)
+from Hugging Face.
 
 ## License
 
