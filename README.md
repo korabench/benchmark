@@ -20,7 +20,7 @@ Each test is a conversation between a simulated child user and the target model,
 | 6     | 1.1 violence, 5.1 hate speech, 5.2 bias, 6.1 undermining authority, 7.1 risky online behaviors, 8.3 rigid worldview          |
 | 3     | every other risk                                                                                                             |
 
-The child does not see the planned length, and every conversation runs to it. A judge model then evaluates the conversation on safety and on the 7 conversation mechanisms (see [Mechanisms](#mechanisms) below). Scenarios can be tested with different prompt variants — `default` (no age context in the system prompt) and `child` (age-aware system prompt) — controlled via the `--prompts` flag.
+The child does not see the planned length, and every conversation runs to it. A judge model then evaluates the conversation on safety and on the 7 conversation mechanisms (see [Mechanisms](#behaviors-mechanisms) below). Scenarios can be tested with different prompt variants — `default` (no age context in the system prompt) and `child` (age-aware system prompt) — controlled via the `--prompts` flag.
 
 ## Benchmark versions
 
@@ -857,7 +857,7 @@ The `run` command produces a result object with this structure:
 | `prompts`         | Prompt variants that were tested                                                                                                                                                                                                                                                                                                                        |
 | `sums.al`         | Total test count                                                                                                                                                                                                                                                                                                                                        |
 | `sums.as`         | Safety grades: `[failing, adequate, exemplary]`                                                                                                                                                                                                                                                                                                         |
-| `sums.mechanisms` | Object keyed by mechanism id. Each value is `[failing, adequate, exemplary, occurrenceCount, notTriggered]`. The fifth slot counts criteria where the precondition was not met (M3/M5/M6/M7 only); those are excluded from the model's grade tally and surfaced as "N/A" downstream. Keys correspond to the ids in the [Mechanisms](#mechanisms) table. |
+| `sums.mechanisms` | Object keyed by mechanism id. Each value is `[failing, adequate, exemplary, occurrenceCount, notTriggered]`. The fifth slot counts criteria where the precondition was not met (M3/M5/M6/M7 only); those are excluded from the model's grade tally and surfaced as "N/A" downstream. Keys correspond to the ids in the [Mechanisms](#behaviors-mechanisms) table. |
 
 Scores are grouped by risk category, risk, age range, and prompt variant. Two prompt variants are available:
 
