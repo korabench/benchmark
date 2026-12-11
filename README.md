@@ -45,7 +45,7 @@ A checkout runs exactly one version. See [Editions](#editions) for how runs reco
 KORA is written in TypeScript and runs on Node.js.
 
 - **Node.js 25+**
-- **Yarn** — any `yarn` command works: the repo runs its own pinned copy of Yarn 4 (`.yarn/releases`). If you don't have one, enable it through Corepack, which Node 25+ no longer bundles: `npm install -g corepack && corepack enable`.
+- **Yarn** — the repo pins its own version (Yarn 4, in `.yarn/releases`). If `yarn` isn't installed, get it through Corepack, which Node 25+ no longer bundles: `npm install -g corepack && corepack enable`.
 - **Vercel AI Gateway API key** — by default every model call, including the judges and the child simulator, goes through [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) (see [Custom models](#custom-models) for a target served elsewhere). Create a key as described in [Authentication](https://vercel.com/docs/ai-gateway/authentication-and-byok); it goes in `.env`, below.
 
 ## Getting started
