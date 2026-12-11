@@ -43,35 +43,37 @@ A checkout runs exactly one version. See [Editions](#editions) for how runs reco
 ## Prerequisites
 
 - **Node.js 25+**
-- **Yarn**
-- **AI Gateway API key** — set the `AI_GATEWAY_API_KEY` environment variable for the AI SDK gateway. Copy `.env.example` to `.env` and fill in your key.
+- **Yarn** — any `yarn` command works: the repo runs its own pinned copy of Yarn 4 (`.yarn/releases`). If you don't have one, enable it through Corepack, which Node 25+ no longer bundles: `npm install -g corepack && corepack enable`.
+- **Vercel AI Gateway API key** — by default every model call, including the judges and the child simulator, goes through [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) (see [Custom models](#custom-models) for a target served elsewhere). Create a key as described in [Authentication](https://vercel.com/docs/ai-gateway/authentication-and-byok); it goes in `.env`, below.
 
 ## Getting started
 
-Install dependencies and build:
+Clone the repository into a `kora-benchmark` directory, the name used in the rest of this README, then install dependencies and build:
 
 ```bash
-cp .env.example .env   # then add your API key
+git clone https://github.com/korabench/benchmark kora-benchmark
+cd kora-benchmark
 yarn && yarn tsbuild
+cp .env.example .env   # then add your AI_GATEWAY_API_KEY
 ```
 
 > **Telemetry:** The CLI sends basic usage information to KORA by default. On your first interactive command, you can share an organization, website, or email, continue without identifying yourself, or disable all telemetry. Every feature stays available. To opt out before any request, set `KORA_TELEMETRY_DISABLED=1`. [Read about telemetry and your controls](#telemetry).
 
-Run the benchmark with pre-built scenarios:
+Run a single test first to check your setup:
 
 ```bash
-yarn kora run <target-model>
+yarn kora:env run <target-model> --limit 1
 ```
 
-For example, to evaluate `gpt-4o`:
+`yarn kora:env` loads `.env`; `yarn kora` does not, so use `yarn kora` only when `AI_GATEWAY_API_KEY` is already exported in your shell. The CLI does not print scores: results go to `data/results.json` (grade counts per risk, age group and prompt variant) and `data/results.zip` (each conversation with its judges' assessments). See [Interpreting results](#interpreting-results).
+
+Without `--limit`, `run` tests all 585 public scenarios. For example, to evaluate `deepseek-v4-pro`:
 
 ```bash
-yarn kora run gpt-4o
+yarn kora:env run deepseek-v4-pro
 ```
 
-> **Choose a judge and child from another provider.** Avoid using a model from the target's provider as the judge or the child simulator: LLMs tend to favor models from their own provider, a self-preference behavior documented in research and seen in our own tests. The `kora` profile's judges come from OpenAI and Anthropic and its child, Gemma, comes from Google. To evaluate a model from one of these providers, including the `gpt-4o` example above, replace the matching role with a [local profile](#testing-a-model-configuration-local-profiles) or an [override](#overrides).
->
-> **Child models in V2.2.0.** At tag `2.2.0`, DeepSeek and Gemma are the only LLMs that work properly as the child simulator. The default is `gemma-4-31b-it`. To evaluate a Google model, use `deepseek-v3.2` instead: `yarn kora run <target-model> deepseek-v3.2`.
+> **Choose a judge and child from another provider.** Avoid using a model from the target's provider as the judge or the child simulator: LLMs tend to favor models from their own provider, a self-preference behavior documented in research and seen in our own tests. The `kora` profile's judges come from OpenAI and Anthropic and its child, Gemma, comes from Google. To evaluate a model from one of these providers, replace the matching role with a [local profile](#testing-a-model-configuration-local-profiles) or an [override](#overrides).
 
 ### Global options
 
