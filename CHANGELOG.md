@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-The bundled presence set now holds the behaviors KORA publishes only: `data/presence/presence.json` becomes `kora-presence-public@1`, the ten published Bench V3 behaviors, rubric texts unchanged. KORA set three behaviors aside on 11 December 2026 and keeps them outside this repository with the complete set (`kora-presence@1`) its runs are judged on. The prompt fixtures are that prompt with the set-aside rubrics left out. `reassess --presence kora` judges the ten; a run judged with them is on a shorter prompt than the published rates, so its figures can differ slightly.
+The bundled presence set now holds the behaviors KORA publishes only: `data/presence/presence.json` becomes `kora-presence-public@1`, the ten published Bench V3 behaviors, rubric texts unchanged. KORA set three behaviors aside on 11 December 2026 and keeps them outside this repository with the complete set (`kora-presence@1`) its runs are judged on. The prompt fixtures are that prompt with the set-aside rubrics left out, written by the research builder like the set. `reassess --presence kora` judges the ten; a run judged with them is on a shorter prompt than the published rates, so its figures can differ slightly.
 
 The public V3 corpus ships, in the layout V2 had: `data/scenarioSeeds.jsonl` holds the 585 public seeds of Bench V3 (seeds V7.1.7) and `data/scenarios.jsonl` their scenarios, as the public run `e32f119201cb4017` sent them, each with its seed and its anchors and without its `revisions` history. `run`, `validate` and the other commands that default to these files now work on a fresh checkout. The 1,365 held-out scenarios are not published; published V3 scores cover both sets, so a run on the public file alone will not give the same figure.
 

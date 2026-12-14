@@ -12,12 +12,10 @@ import {
 
 //
 // The fixtures were written by the kora-research builder the set was tested
-// with (`experiments/judging/behavior_surfacing/export_set.py`), for the
-// complete set KORA judges. The bundled set holds the published behaviors
-// only, so the prompts here are that text with the set-aside rubrics left out
-// (rendered by this port, everything else byte for byte); KORA keeps the
-// complete set and the builder's own fixtures, and checks the port against
-// them there.
+// with (`experiments/judging/behavior_surfacing/export_set.py --out-public`),
+// for the published behaviors the bundled set holds. KORA keeps the complete
+// set with its own fixtures and checks the port against them there. The port
+// must produce the same bytes: the agreement figures hold for this text only.
 //
 
 const fixtures = new URL("../../../data/presence/fixtures/", import.meta.url);
