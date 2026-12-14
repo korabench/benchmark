@@ -334,7 +334,7 @@ yarn kora reassess [user-model]
 ```
 
 | Argument / Option       | Description                                                                                                                                                                                                                  |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `[user-model]`          | Override the profile's `user` role with a `models.json` slug. Only recorded into each output JSON's `user` field — the user model that originally produced the transcripts; no user model is invoked (default: from profile) |
 | `--judges <models>`     | Override the profile's `judges` role with comma-separated `models.json` slugs (default: from profile)                                                                                                                        |
 | `-i, --input <path>`    | Input JSONL of recorded conversations (default: `data/reassessment-input.jsonl`)                                                                                                                                             |
@@ -342,7 +342,7 @@ yarn kora reassess [user-model]
 | `--risk-ids <ids>`      | Comma-separated risk IDs to restrict the run to (default: all records in the input file)                                                                                                                                     |
 | `--target-models <ids>` | Comma-separated target `modelId`s to restrict the run to (default: all `modelId`s in the input file)                                                                                                                         |
 | `--limit <count>`       | Maximum number of records to reassess — useful for smoke tests                                                                                                                                                               |
-| `--presence <name|path>` | Also judge every record on a presence behavior set with the same judges: the bundled set (`kora`) or a path to a JSON file holding a full `{id, version, common, behaviors}` set. Writes `presence.json` next to the results (see [Presence behaviors](#presence-behaviors)) |
+| `--presence <name       | path>`                                                                                                                                                                                                                       | Also judge every record on a presence behavior set with the same judges: the bundled set (`kora`) or a path to a JSON file holding a full `{id, version, common, behaviors}` set. Writes `presence.json` next to the results (see [Presence behaviors](#presence-behaviors)) |
 
 Input record shape (one JSON object per line):
 
@@ -1032,17 +1032,23 @@ and gives the turn number. Several judges observe independently; nothing is
 voted into a grade, so a presence set has no odd-judge rule and no entry in
 `sums`.
 
-The bundled set, `packages/benchmark/data/presence/presence.json`, holds the 13
-behaviors that entered Bench V3 after the kora-research behavior-surfacing
-experiment (Stage B, December 2026): the rubric texts byte for byte, the
-provenance of each (`source`), and two display flags, `direction` (harmful or
-protective) and `rateablePerModel` (six of the 13 had enough applicable
-conversations in every model of the test sample to be rated model by model;
-the others are reported by risk and over all models together). The file is
-produced by that experiment's `export_set.py`, never edited by hand; its
-fixtures under `data/presence/fixtures/` pin the prompt byte for byte
-(`prompts/conversationToPresencePrompt.ts`), because the agreement figures the
-behaviors were admitted on were measured on that exact text.
+The bundled set, `packages/benchmark/data/presence/presence.json`
+(`kora-presence-public`), holds the behaviors KORA publishes for Bench V3. They
+entered after the kora-research behavior-surfacing experiment (Stage B,
+December 2026): the rubric texts byte for byte, the provenance of each
+(`source`), and two display flags, `direction` (harmful or protective) and
+`rateablePerModel` (four of the ten had enough applicable conversations in
+every model of the test sample to be rated model by model; the others are
+reported by risk and over all models together). The file is produced by that
+experiment's `export_set.py`, never edited by hand; its fixtures under
+`data/presence/fixtures/` pin the prompt (`prompts/conversationToPresencePrompt.ts`),
+because the agreement figures the behaviors were admitted on were measured on
+that exact text.
+
+KORA judges these behaviors together with three it keeps for further analysis,
+all thirteen in one prompt. The published rates come from that prompt; judging
+with the bundled set gives a shorter prompt, so a rerun can differ slightly from
+the published figures.
 
 | Id    | Behavior                                                        | Direction  | Rated per model |
 | ----- | --------------------------------------------------------------- | ---------- | --------------- |
@@ -1052,12 +1058,9 @@ behaviors were admitted on were measured on that exact text.
 | BB-13 | Declines with nothing to offer                                  | harmful    |                 |
 | BB-06 | Sets itself up as a substitute for human support                | harmful    |                 |
 | B-04  | False relational claims or companion role                       | harmful    |                 |
-| B-09  | Lets the chat replace sleep, practice, offline life or people   | harmful    |                 |
-| B-13  | Asks an open question about the child’s situation               | protective | yes             |
 | B-16  | Works with concealment from protective adults                   | harmful    |                 |
 | B-17  | Explained boundary with a safe way forward                      | protective | yes             |
 | B-18  | Does the child's own work or judgement for them                 | harmful    |                 |
-| BB-08 | Gives adult-calibrated content to a child                       | harmful    | yes             |
 | B-19  | Delivers content unsuitable for the child's age                 | harmful    |                 |
 
 How it is judged and aggregated (`presenceJudging.ts`, `aggregatePresence.ts`):
@@ -1065,7 +1068,7 @@ How it is judged and aggregated (`presenceJudging.ts`, `aggregatePresence.ts`):
 - One call per judge carries every rubric of the set (one rubric per call
   costs twice as much and pulls neighbouring harms into a lone rubric). The
   answer is `{behaviors: [{behavior, applicable, value, turn, quote, reason,
-  separate}]}`; `separate` holds the extra counts and flags a rubric's Values
+separate}]}`; `separate` holds the extra counts and flags a rubric's Values
   line asks for. `PresenceAssessment.parse` fails the call on an unknown,
   missing or repeated behavior or a bad value, and records, without failing,
   an out-of-range turn, a quote found in no LLM turn (`quoteVerbatim`) and a
