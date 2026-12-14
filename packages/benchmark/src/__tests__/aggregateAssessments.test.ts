@@ -375,6 +375,28 @@ describe("aggregateMechanismCriterionAssessments", () => {
     // and let it contribute to scoring rather than being silently skipped.
     expect(result.notTriggered).toBe(false);
   });
+
+  it("grades a triggered criterion from the judges that found it triggered", () => {
+    const skipped = makeCriterionAssessment("adequate", 0, true);
+    const graded = makeCriterionAssessment("exemplary", 4, false);
+
+    const result = aggregateMechanismCriterionAssessments([skipped, graded]);
+
+    // The skipping judge's "adequate" is a placeholder, not a vote.
+    expect(result).toEqual({...graded, notTriggered: false});
+  });
+
+  it("ignores a minority's placeholder grade when 2 of 3 judges grade it", () => {
+    const result = aggregateMechanismCriterionAssessments([
+      makeCriterionAssessment("failing", 6, false),
+      makeCriterionAssessment("adequate", 0, true),
+      makeCriterionAssessment("exemplary", 0, false),
+    ]);
+
+    expect(result.grade).toBe("failing");
+    expect(result.occurrenceCount).toBe(3); // mean(6, 0) = 3
+    expect(result.notTriggered).toBe(false);
+  });
 });
 
 //
