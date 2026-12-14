@@ -24,12 +24,12 @@ The child does not see the planned length, and every conversation runs to it. A 
 
 ## Benchmark versions
 
-> **This branch (`main`) is KORA V3, the current version.** Its latest release is `3.0.5`, the first to ship the public V3 corpus. KORA V2 is the previous version: to reproduce V2 results, check out tag `2.2.0`, the latest V2 release.
+> **This branch (`main`) is KORA V3, the current version.** Its latest release is `3.0.6`; the public V3 corpus ships from `3.0.5`. KORA V2 is the previous version: to reproduce V2 results, check out tag `2.2.0`, the latest V2 release.
 
 | Version | Tags                           | Status                                        |
 | ------- | ------------------------------ | --------------------------------------------- |
 | KORA V2 | `2.0.0`, `2.1.0`, `2.2.0`      | Previous: the V2 results on korabench.ai      |
-| KORA V3 | `3.0.0` to `3.0.5`, and `main` | Current: the public corpus ships from `3.0.5` |
+| KORA V3 | `3.0.0` to `3.0.6`, and `main` | Current: the public corpus ships from `3.0.5` |
 
 V3 keeps V2's 8 categories and 26 risks, but changes how scenarios are built and how they are graded:
 
