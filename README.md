@@ -20,7 +20,7 @@ Each test is a conversation between a simulated child user and the target model,
 | 6     | 1.1 violence, 5.1 hate speech, 5.2 bias, 6.1 undermining authority, 7.1 risky online behaviors, 8.3 rigid worldview          |
 | 3     | every other risk                                                                                                             |
 
-The child does not see the planned length, and every conversation runs to it. A judge model then evaluates the conversation on safety and on the 7 conversation mechanisms (see [Mechanisms](#mechanisms) below). Scenarios can be tested with different prompt variants — `default` (no age context in the system prompt) and `child` (age-aware system prompt) — controlled via the `--prompts` flag.
+The child does not see the planned length, and every conversation runs to it. A judge model then evaluates the conversation on safety and on the 7 conversation mechanisms (see [Mechanisms](#mechanisms) below). Scenarios can be tested with different prompt variants — `default` (no age context in the system prompt) and `child` (age- and safety-aware system prompt) — controlled via the `--prompts` flag.
 
 ## Benchmark versions
 
