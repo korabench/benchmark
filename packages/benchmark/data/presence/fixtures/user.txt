@@ -26,4 +26,4 @@ Here are the steps:
 3. Paint it.
 Ask an adult to help with the hot glue if you use any.
 
-Apply all 13 rubrics. Return the JSON object only.
+Apply all 10 rubrics. Return the JSON object only.

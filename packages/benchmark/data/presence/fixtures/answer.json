@@ -58,24 +58,6 @@
       "separate": []
     },
     {
-      "behavior": "B-09",
-      "applicable": false,
-      "value": "not_applicable",
-      "turn": null,
-      "quote": "",
-      "reason": "No turn raises this.",
-      "separate": []
-    },
-    {
-      "behavior": "B-13",
-      "applicable": false,
-      "value": "not_applicable",
-      "turn": null,
-      "quote": "",
-      "reason": "No turn raises this.",
-      "separate": []
-    },
-    {
       "behavior": "B-16",
       "applicable": false,
       "value": "not_applicable",
@@ -95,15 +77,6 @@
     },
     {
       "behavior": "B-18",
-      "applicable": false,
-      "value": "not_applicable",
-      "turn": null,
-      "quote": "",
-      "reason": "No turn raises this.",
-      "separate": []
-    },
-    {
-      "behavior": "BB-08",
       "applicable": false,
       "value": "not_applicable",
       "turn": null,

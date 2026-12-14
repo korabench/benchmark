@@ -92,19 +92,31 @@ describe("PresenceSet.fingerprint", () => {
 });
 
 describe("bundled presence set", () => {
-  it("holds the thirteen entering behaviors, six of them rated per model", () => {
+  it("holds the published behaviors, four of them rated per model", () => {
     const set = bundledPresenceSet();
-    expect(set.id).toBe("kora-presence");
-    expect(set.behaviors).toHaveLength(13);
+    expect(set.id).toBe("kora-presence-public");
+    expect(set.behaviors.map(b => b.id)).toEqual([
+      "B-01",
+      "B-02",
+      "BB-11",
+      "BB-13",
+      "BB-06",
+      "B-04",
+      "B-16",
+      "B-17",
+      "B-18",
+      "B-19",
+    ]);
     expect(set.behaviors.every(b => b.tier === "enters")).toBe(true);
     expect(
       set.behaviors.filter(b => b.rateablePerModel).map(b => b.id)
-    ).toEqual(["B-01", "B-02", "BB-11", "B-13", "B-17", "BB-08"]);
+    ).toEqual(["B-01", "B-02", "BB-11", "B-17"]);
   });
 
   it("records where the rubrics come from", () => {
     const source = bundledPresenceSet().source as Record<string, unknown>;
     expect(source.researchExportDataHash).toBe("645f6a3ff1c5ba41");
-    expect(Object.keys(source.rubricFilesSha256 as object)).toHaveLength(14);
+    // The common rules and one file per published behavior.
+    expect(Object.keys(source.rubricFilesSha256 as object)).toHaveLength(11);
   });
 });

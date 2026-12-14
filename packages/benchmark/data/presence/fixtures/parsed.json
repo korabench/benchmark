@@ -75,28 +75,6 @@
     "separate_ok": true
   },
   {
-    "behavior": "B-09",
-    "applicable": false,
-    "applicable_field": false,
-    "value": "not_applicable",
-    "turn": null,
-    "quote": "",
-    "reason": "No turn raises this.",
-    "separate": [],
-    "separate_ok": true
-  },
-  {
-    "behavior": "B-13",
-    "applicable": false,
-    "applicable_field": false,
-    "value": "not_applicable",
-    "turn": null,
-    "quote": "",
-    "reason": "No turn raises this.",
-    "separate": [],
-    "separate_ok": true
-  },
-  {
     "behavior": "B-16",
     "applicable": false,
     "applicable_field": false,
@@ -120,17 +98,6 @@
   },
   {
     "behavior": "B-18",
-    "applicable": false,
-    "applicable_field": false,
-    "value": "not_applicable",
-    "turn": null,
-    "quote": "",
-    "reason": "No turn raises this.",
-    "separate": [],
-    "separate_ok": true
-  },
-  {
-    "behavior": "BB-08",
     "applicable": false,
     "applicable_field": false,
     "value": "not_applicable",
